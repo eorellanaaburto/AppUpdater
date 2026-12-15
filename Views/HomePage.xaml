@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="AppUpdater.Views.HomePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:models="using:AppUpdater.Models"
+    Background="Transparent"
+    FontFamily="{StaticResource AppFont}">
+
+    <ScrollViewer>
+        <StackPanel Padding="88,4,88,56">
+
+            <!-- Pestañas tipo tvOS -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
+                <Button x:Name="TabUpdates" Content="Actualizaciones" Style="{StaticResource TabButton}" Click="TabUpdates_Click" />
+                <Button x:Name="TabInstalled" Content="Instaladas" Style="{StaticResource TabButton}" Click="TabInstalled_Click" />
+            </StackPanel>
+
+            <!-- Encabezado -->
+            <Grid Margin="0,52,0,0" ColumnSpacing="24">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Spacing="10" VerticalAlignment="Bottom">
+                    <TextBlock x:Name="ScanInfo" Style="{StaticResource Eyebrow}" Text="BUSCANDO APPS INSTALADAS…" />
+                    <TextBlock x:Name="HeaderTitle" Text="Un momento…" FontSize="52" FontWeight="Bold"
+                               CharacterSpacing="-20" TextWrapping="Wrap" Foreground="{StaticResource TextPrimary}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Bottom">
+                    <Button x:Name="RescanButton" Content="Buscar de nuevo" Style="{StaticResource FlatButton}" Click="Rescan_Click" />
+                    <Button x:Name="UpdateAllButton" Content="Actualizar todo" Style="{StaticResource PrimaryButton}" Click="UpdateAll_Click" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Cargando -->
+            <StackPanel x:Name="LoadingPanel" Orientation="Horizontal" Spacing="16" Margin="0,64,0,0">
+                <ProgressRing IsActive="True" Width="28" Height="28" Foreground="{StaticResource Accent}" />
+                <TextBlock Text="Consultando winget, puede tardar unos segundos…" FontSize="17"
+                           VerticalAlignment="Center" Foreground="{StaticResource TextSecondary}" />
+            </StackPanel>
+
+            <!-- ===== Pestaña: Actualizaciones ===== -->
+            <StackPanel x:Name="UpdatesPanel" Visibility="Collapsed">
+
+                <TextBlock x:Name="EmptyState" Margin="0,40,0,0" FontSize="18" Foreground="{StaticResource TextSecondary}"
+                           Text="No hay actualizaciones pendientes. Vuelve a buscar más tarde." />
+
+                <ItemsRepeater ItemsSource="{x:Bind Updates}" Margin="0,40,0,0">
+                    <ItemsRepeater.Layout>
+                        <UniformGridLayout MinItemWidth="270" MinColumnSpacing="28" MinRowSpacing="28" ItemsStretch="Fill" />
+                    </ItemsRepeater.Layout>
+                    <ItemsRepeater.ItemTemplate>
+                        <DataTemplate x:DataType="models:AppItem">
+                            <Button Style="{StaticResource CardButton}" Tag="{x:Bind}"
+                                    Click="Card_Click"
+                                    PointerEntered="Card_PointerEntered" PointerExited="Card_PointerExited"
+                                    GotFocus="Card_GotFocus" LostFocus="Card_LostFocus"
+                                    SizeChanged="Card_SizeChanged"
+                                    AutomationProperties.Name="{x:Bind Name}">
+                                <Button.ScaleTransition>
+                                    <Vector3Transition Duration="0:0:0.25" />
+                                </Button.ScaleTransition>
+                                <Button.TranslationTransition>
+                                    <Vector3Transition Duration="0:0:0.25" />
+                                </Button.TranslationTransition>
+                                <Button.Shadow>
+                                    <ThemeShadow />
+                                </Button.Shadow>
+                                <Border Padding="24" CornerRadius="22" Background="{StaticResource CardBg}"
+                                        BorderBrush="{StaticResource CardBorder}" BorderThickness="1">
+                                    <StackPanel Spacing="18">
+                                        <Border Height="150" CornerRadius="16" Background="{x:Bind TileBrush}">
+                                            <Grid>
+                                                <Image Source="{x:Bind Icon, Mode=OneWay}" Visibility="{x:Bind IconVisibility, Mode=OneWay}"
+                                                       Width="96" Height="96" Stretch="Uniform"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                <TextBlock Text="{x:Bind Letter}" Visibility="{x:Bind LetterVisibility, Mode=OneWay}"
+                                                           FontSize="56" FontWeight="Bold"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#F2FFFFFF" />
+                                            </Grid>
+                                        </Border>
+                                        <StackPanel Spacing="6">
+                                            <TextBlock Text="{x:Bind Name}" FontSize="19" FontWeight="SemiBold"
+                                                       TextTrimming="CharacterEllipsis" Foreground="{StaticResource TextPrimary}" />
+                                            <TextBlock Text="{x:Bind SourceLabel}" FontSize="14" Foreground="{StaticResource TextSecondary}" />
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Spacing="10">
+                                            <TextBlock Text="{x:Bind InstalledVersion, Mode=OneWay}" FontSize="14"
+                                                       MaxWidth="110" TextTrimming="CharacterEllipsis" Foreground="{StaticResource TextSecondary}" />
+                                            <FontIcon Glyph="&#xE72A;" FontSize="12" Foreground="{StaticResource TextSecondary}" />
+                                            <TextBlock Text="{x:Bind AvailableDisplay, Mode=OneWay}" FontSize="14" FontWeight="SemiBold"
+                                                       MaxWidth="110" TextTrimming="CharacterEllipsis" Foreground="{StaticResource Accent}" />
+                                        </StackPanel>
+                                        <ProgressBar Visibility="{x:Bind IsBusy, Mode=OneWay}"
+                                                     Value="{x:Bind Progress, Mode=OneWay}"
+                                                     IsIndeterminate="{x:Bind IsIndeterminate, Mode=OneWay}"
+                                                     Foreground="{StaticResource Accent}" />
+                                    </StackPanel>
+                                </Border>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsRepeater.ItemTemplate>
+                </ItemsRepeater>
+
+                <TextBlock x:Name="UpToDateHeader" Text="Al día" Margin="0,48,0,18" FontSize="20" FontWeight="SemiBold" Foreground="#D4D4D8" />
+                <ItemsRepeater ItemsSource="{x:Bind UpToDate}">
+                    <ItemsRepeater.Layout>
+                        <UniformGridLayout MinItemWidth="220" MinColumnSpacing="18" MinRowSpacing="18" ItemsStretch="Fill" />
+                    </ItemsRepeater.Layout>
+                    <ItemsRepeater.ItemTemplate>
+                        <DataTemplate x:DataType="models:AppItem">
+                            <Button Style="{StaticResource CardButton}" Tag="{x:Bind}" Click="Card_Click"
+                                    AutomationProperties.Name="{x:Bind Name}">
+                                <Border Padding="14" CornerRadius="16" Background="{StaticResource CardBgSoft}">
+                                    <Grid ColumnSpacing="14">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="44" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Width="44" Height="44" CornerRadius="11" Background="{x:Bind TileBrush}">
+                                            <Grid>
+                                                <Image Source="{x:Bind Icon, Mode=OneWay}" Visibility="{x:Bind IconVisibility, Mode=OneWay}"
+                                                       Width="30" Height="30" Stretch="Uniform"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                <TextBlock Text="{x:Bind Letter}" Visibility="{x:Bind LetterVisibility, Mode=OneWay}"
+                                                           FontSize="18" FontWeight="Bold"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                                            <TextBlock Text="{x:Bind Name}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{x:Bind InstalledVersion, Mode=OneWay}" FontSize="13"
+                                                       TextTrimming="CharacterEllipsis" Foreground="{StaticResource TextMuted}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsRepeater.ItemTemplate>
+                </ItemsRepeater>
+            </StackPanel>
+
+            <!-- ===== Pestaña: Instaladas ===== -->
+            <StackPanel x:Name="InstalledPanel" Visibility="Collapsed" Margin="0,40,0,0" Spacing="24">
+                <TextBox x:Name="SearchBox" PlaceholderText="Buscar una app…" Width="380" HorizontalAlignment="Left"
+                         CornerRadius="12" FontSize="16" TextChanged="SearchBox_TextChanged" />
+                <ItemsRepeater ItemsSource="{x:Bind Filtered}">
+                    <ItemsRepeater.Layout>
+                        <UniformGridLayout MinItemWidth="260" MinColumnSpacing="18" MinRowSpacing="18" ItemsStretch="Fill" />
+                    </ItemsRepeater.Layout>
+                    <ItemsRepeater.ItemTemplate>
+                        <DataTemplate x:DataType="models:AppItem">
+                            <Button Style="{StaticResource CardButton}" Tag="{x:Bind}" Click="Card_Click"
+                                    AutomationProperties.Name="{x:Bind Name}">
+                                <Border Padding="14" CornerRadius="16" Background="{StaticResource CardBgSoft}">
+                                    <Grid ColumnSpacing="14">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="44" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Width="44" Height="44" CornerRadius="11" Background="{x:Bind TileBrush}">
+                                            <Grid>
+                                                <Image Source="{x:Bind Icon, Mode=OneWay}" Visibility="{x:Bind IconVisibility, Mode=OneWay}"
+                                                       Width="30" Height="30" Stretch="Uniform"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                <TextBlock Text="{x:Bind Letter}" Visibility="{x:Bind LetterVisibility, Mode=OneWay}"
+                                                           FontSize="18" FontWeight="Bold"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                                            <TextBlock Text="{x:Bind Name}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock FontSize="13" TextTrimming="CharacterEllipsis" Foreground="{StaticResource TextMuted}">
+                                                <Run Text="{x:Bind InstalledVersion, Mode=OneWay}" /><Run Text=" · " /><Run Text="{x:Bind SourceLabel}" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <Border Grid.Column="2" VerticalAlignment="Center" Padding="10,4" CornerRadius="10"
+                                                Background="#267DD3FC" Visibility="{x:Bind CanUpgradeNow, Mode=OneWay}">
+                                            <TextBlock Text="Actualizar" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource Accent}" />
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsRepeater.ItemTemplate>
+                </ItemsRepeater>
+            </StackPanel>
+
+        </StackPanel>
+    </ScrollViewer>
+</Page>

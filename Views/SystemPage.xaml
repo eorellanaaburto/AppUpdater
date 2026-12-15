@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="AppUpdater.Views.SystemPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer Padding="48,36,48,24">
+        <StackPanel Spacing="28" MaxWidth="940" HorizontalAlignment="Left">
+
+            <Button x:Name="BackButton" Content="← Volver a las apps" Click="Back_Click" />
+
+            <TextBlock Text="Windows y Microsoft Store" FontSize="40" FontWeight="Bold"
+                       CharacterSpacing="-20" Foreground="{StaticResource TextPrimary}" />
+
+            <!-- ===== Windows Update ===== -->
+            <Border Padding="28" CornerRadius="20" Background="{StaticResource CardBg}"
+                    BorderBrush="{StaticResource CardBorder}" BorderThickness="1">
+                <StackPanel Spacing="16">
+                    <TextBlock Text="Actualizaciones de Windows" FontSize="22" FontWeight="SemiBold"
+                               Foreground="{StaticResource TextPrimary}" />
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <Button x:Name="WuScanButton" Content="Buscar actualizaciones" Click="WuScan_Click" />
+                        <Button x:Name="WuInstallButton" Content="Instalar todas" Click="WuInstall_Click" IsEnabled="False" />
+                    </StackPanel>
+                    <TextBlock x:Name="WuStatus" TextWrapping="Wrap" Foreground="{StaticResource TextSecondary}" />
+                    <StackPanel x:Name="WuList" Spacing="4" />
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</Page>
