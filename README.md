@@ -1,8 +1,14 @@
+<p align="center">
+  <img src="docs/icon.png" width="128" alt="Icono de Actualizador">
+</p>
+
 # Actualizador (AppUpdater)
 
 App de escritorio para Windows (C# + WinUI 3) que detecta las apps instaladas,
 muestra la versión instalada frente a la disponible y las actualiza con **winget**,
 con un diseño oscuro y minimalista estilo Apple TV.
+
+![Captura de Actualizador](docs/screenshot.png)
 
 ## Requisitos
 
