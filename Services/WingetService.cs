@@ -162,7 +162,7 @@ public static class WingetService
         var args = $"upgrade --id \"{app.Id}\" --exact{src} --silent --include-unknown " +
                    $"--accept-package-agreements {Common}";
 
-        var (code, _) = await RunAsync(args, line =>
+        var (code, output) = await RunAsync(args, line =>
         {
             var m = SizeRx.Match(line);
             if (m.Success)
@@ -189,9 +189,15 @@ public static class WingetService
             if (t.Length > 3 && t.Any(char.IsLetter)) lastLine = t;
         }).ConfigureAwait(false);
 
-        return code == 0
-            ? new UpgradeResult(true, "")
-            : new UpgradeResult(false, lastLine ?? $"winget terminó con el código 0x{code:X8}");
+        if (code == 0) return new UpgradeResult(true, "");
+
+        // winget no puede actualizar apps que el editor actualiza por su cuenta
+        if (output.Contains("cannot be upgraded using WinGet", StringComparison.OrdinalIgnoreCase) ||
+            output.Contains("método proporcionado por el editor", StringComparison.OrdinalIgnoreCase))
+            return new UpgradeResult(false,
+                "Esta app no se puede actualizar desde aquí: su editor la actualiza por su cuenta. Ábrela y busca actualizaciones desde ella o desde el sitio del editor.");
+
+        return new UpgradeResult(false, lastLine ?? $"winget terminó con el código 0x{code:X8}");
     }
 
     private static double ToBytes(string num, string unit)
